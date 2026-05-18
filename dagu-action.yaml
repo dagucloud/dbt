@@ -1,0 +1,168 @@
+apiVersion: v1alpha1
+name: dbt
+dag: workflow.yaml
+inputs:
+  type: object
+  additionalProperties: false
+  required: [projectDir]
+  properties:
+    projectDir:
+      type: string
+      minLength: 1
+      description: Directory containing dbt_project.yml.
+    command:
+      type: string
+      enum:
+        - build
+        - clean
+        - compile
+        - debug
+        - deps
+        - docs generate
+        - list
+        - ls
+        - parse
+        - run
+        - run-operation
+        - seed
+        - show
+        - snapshot
+        - source freshness
+        - test
+      default: build
+      description: dbt command to run.
+    requirements:
+      type: array
+      items:
+        type: string
+        minLength: 1
+      default:
+        - dbt-core
+      description: Pip requirement specifiers installed with uv for this invocation.
+    profilesDir:
+      type: string
+      minLength: 1
+      description: Directory containing profiles.yml.
+    profile:
+      type: string
+      minLength: 1
+      description: dbt profile name passed with --profile.
+    target:
+      type: string
+      minLength: 1
+      description: dbt target name passed with --target.
+    select:
+      type: array
+      items:
+        type: string
+        minLength: 1
+      description: Selection arguments passed with --select.
+    exclude:
+      type: array
+      items:
+        type: string
+        minLength: 1
+      description: Exclusion arguments passed with --exclude.
+    selector:
+      type: string
+      minLength: 1
+      description: YAML selector passed with --selector.
+    vars:
+      description: Value passed with --vars. Objects are encoded as compact JSON.
+    threads:
+      type: integer
+      minimum: 1
+      description: Thread count passed with --threads.
+    state:
+      type: string
+      minLength: 1
+      description: State directory passed with --state.
+    targetPath:
+      type: string
+      minLength: 1
+      description: Directory passed with --target-path. Defaults to a run work directory when available.
+    logPath:
+      type: string
+      minLength: 1
+      description: Directory passed with --log-path. Defaults to a run work directory when available.
+    fullRefresh:
+      type: boolean
+      default: false
+      description: Pass --full-refresh.
+    failFast:
+      type: boolean
+      default: false
+      description: Pass --fail-fast.
+    warnError:
+      type: boolean
+      default: false
+      description: Pass --warn-error.
+    defer:
+      type: boolean
+      default: false
+      description: Pass --defer.
+    quiet:
+      type: boolean
+      default: false
+      description: Pass --quiet.
+    args:
+      type: array
+      items:
+        type: string
+      default: []
+      description: Additional raw dbt CLI arguments appended after the structured options.
+    env:
+      type: object
+      additionalProperties:
+        type: string
+      description: Extra environment variables exposed to the dbt process.
+    pythonVersion:
+      type: string
+      pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
+      default: 3.13.9
+      description: Python version used by uv for the dbt process.
+    timeoutSeconds:
+      type: integer
+      minimum: 1
+      maximum: 86400
+      default: 3600
+      description: Timeout in seconds for the dbt process.
+outputs:
+  type: object
+  additionalProperties: false
+  required: [ok, exitCode, command, stdout, stderr, durationMs, targetPath, logPath]
+  properties:
+    ok:
+      type: boolean
+    exitCode:
+      type: integer
+    command:
+      type: array
+      items:
+        type: string
+    stdout:
+      type: string
+    stderr:
+      type: string
+    durationMs:
+      type: integer
+      minimum: 0
+    targetPath:
+      type: string
+    logPath:
+      type: string
+    manifestPath:
+      type: string
+    runResultsPath:
+      type: string
+    catalogPath:
+      type: string
+    sourcesPath:
+      type: string
+    error:
+      type: object
+      additionalProperties: false
+      required: [message]
+      properties:
+        message:
+          type: string

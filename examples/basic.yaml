@@ -1,0 +1,21 @@
+type: graph
+
+steps:
+  - id: dbt_build
+    action: dbt@v1
+    with:
+      projectDir: /data/jaffle-shop
+      profilesDir: /data/dbt-profiles
+      requirements:
+        - dbt-duckdb==1.10.1
+      command: build
+      target: prod
+      select:
+        - tag:nightly
+      targetPath: ${DAG_RUN_ARTIFACTS_DIR}/dbt-target
+
+  - id: print_summary
+    depends: [dbt_build]
+    run: |
+      echo "dbt exit code: ${dbt_build.outputs.exitCode}"
+      echo "dbt target path: ${dbt_build.outputs.targetPath}"
